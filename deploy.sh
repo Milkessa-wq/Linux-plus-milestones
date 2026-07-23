@@ -2,7 +2,7 @@
 # ============================================================
 # Linux+ Milestone 2 — Server Deployment Script
 #
-# Student:     [YOUR FULL NAME]
+# Student:     [Milkessa Tadese]
 # Date:        [DATE]
 # Environment: Ubuntu 22.04 container (Docker)
 # Scenario:    Deploy and harden a web server role
@@ -76,7 +76,32 @@ log "============================================================"
 #       Key flags: -r (system account), -s (shell), -d (home directory), -m (create home)
 
 # YOUR CODE HERE:
+# Check whether the service account already exists. This makes the script
+# safe to run repeatedly without failing because of a duplicate username.
+if id webservice &>/dev/null; then
+    log "The webservice account already exists"
+else
+    # -r creates a system account, normally with a UID below 1000.
+    # -m creates the home directory.
+    # -d sets the home directory to /var/lib/webservice.
+    # -s assigns /usr/sbin/nologin as the account shell.
+    # A non-login shell prevents interactive access through this account,
+    # reducing the risk that a compromised service account could be used
+    # to obtain a command shell on the server.
+    useradd -r -m \
+        -d /var/lib/webservice \
+        -s /usr/sbin/nologin \
+        webservice
 
+    # A nonzero exit status means the account creation failed.
+    # The script stops because later sections depend on this account.
+    if [ $? -ne 0 ]; then
+        log "ERROR: Failed to create the webservice account"
+        exit 1
+    fi
+
+    log "Created the webservice system account"
+fi
 
 log "Section 1 complete"
 
