@@ -202,7 +202,27 @@ log "Section 3 complete"
 #         - Why does systemctl behave differently in a container vs. a real server?
 
 # YOUR CODE HERE:
+# systemctl enable makes Apache start automatically when the system boots.
+# systemctl start starts the Apache service immediately.
 
+# On a real Linux server, I would use:
+# systemctl status apache2
+# or systemctl is-active apache2
+# to verify that the service is running.
+
+# In this Docker container, the test showed that apache2 was enabled
+# but not running because systemd is limited in containers.
+
+# Docker containers usually do not use a full systemd init system,
+# so some systemctl commands behave differently than on a real server.
+
+systemctl enable apache2
+
+if systemctl start apache2; then
+    log "Apache2 enabled and started"
+else
+    log "Apache2 enabled, but could not start in the container"
+fi
 
 log "Section 4 complete"
 
@@ -226,7 +246,20 @@ log "Section 4 complete"
 #       ufw allow PORT/PROTOCOL, then ufw --force enable
 
 # YOUR CODE HERE:
+# Allow HTTP (port 80) and HTTPS (port 443) through the firewall.
+# These ports let users access the web server over HTTP and HTTPS.
 
+# In this Docker container, UFW may not work the same as on a real server.
+# The test script may show a warning because containers often do not manage
+# firewall rules like a normal Linux system.
+
+if command -v ufw >/dev/null 2>&1; then
+    ufw allow 80/tcp
+    ufw allow 443/tcp
+    log "Allowed HTTP and HTTPS through the firewall"
+else
+    log "UFW is not installed in the container"
+fi
 
 log "Section 5 complete"
 
@@ -253,7 +286,16 @@ log "Section 5 complete"
 #       (crontab -l 2>/dev/null; echo "0 2 * * 0 /usr/sbin/logrotate /etc/logrotate.conf") | crontab -
 
 # YOUR CODE HERE:
+# Add a weekly logrotate cron job.
+# It runs every Sunday at 2:00 AM to rotate system logs.
+# On a real server, I would verify it with:
+# crontab -l
+# In the container, the cron service may not be running,
+# but the cron job is still added to the user's crontab.
 
+(crontab -l 2>/dev/null; echo "0 2 * * 0 /usr/sbin/logrotate /etc/logrotate.conf") | crontab -
+
+log "Configured weekly log rotation cron job"
 
 log "Section 6 complete"
 log "============================================================"
