@@ -129,7 +129,18 @@ log "Section 1 complete"
 
 # YOUR CODE HERE:
 
+mkdir -p /var/www/html
+chown -R webservice:webservice /var/www/html
+chmod 755 /var/www/html
 
+if [ ! -f /var/www/html/index.html ]; then
+    echo "<h1>Linux+ M2 Web Server</h1>" > /var/www/html/index.html
+fi
+
+chown webservice:webservice /var/www/html/index.html
+chmod 644 /var/www/html/index.html
+
+log "Section 2 complete"
 log "Section 2 complete"
 
 
