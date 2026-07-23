@@ -162,7 +162,19 @@ log "Section 2 complete"
 #         - What does verifying the exit code protect against?
 
 # YOUR CODE HERE:
+if dpkg -l | grep -q "^ii  apache2 "; then
+    log "apache2 is already installed"
+else
+    apt-get update
+    apt-get install -y apache2
 
+    if [ $? -ne 0 ]; then
+        log "ERROR: Failed to install apache2"
+        exit 1
+    fi
+
+    log "Installed apache2"
+fi
 
 log "Section 3 complete"
 
